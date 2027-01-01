@@ -25,6 +25,7 @@
     50% { background-position: 100% 50%; }
   }
 
+  /* الستارة */
   .curtain-wrap {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; width: 100vw; height: 100vh;
@@ -61,6 +62,7 @@
   .curtain-wrap.open .curtain.left { transform: translateX(-100%); }
   .curtain-wrap.open .curtain.right { transform: translateX(100%); }
 
+  /* زر OPEN */
   .open-btn {
     position: fixed; top: 50%; left: 50%;
     transform: translate(-50%, -50%);
@@ -78,6 +80,7 @@
   }
   .open-btn.hide { display: none; }
 
+  /* ثلج */
   .snow {
     position: fixed; top: -10px; color: #fff;
     user-select: none; pointer-events: none;
@@ -85,6 +88,7 @@
   }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
+  /* زر الموسيقى */
   .music-btn {
     position: fixed; top: 15px; left: 15px; z-index: 50;
     background: rgba(255,215,0,0.2); border: 1px solid rgba(255,215,0,0.6);
@@ -92,6 +96,7 @@
     border-radius: 50%; cursor: pointer;
   }
 
+  /* الكارت */
   .card {
     background: rgba(255,255,255,0.08); backdrop-filter: blur(14px);
     border: 1px solid rgba(255,215,0,0.35); border-radius: 24px;
@@ -118,6 +123,7 @@
     margin: 0 auto 15px; display: block;
   }
 
+  /* العدّاد التنازلي */
   .countdown { display: flex; gap: 10px; justify-content: center; margin: 15px 0; z-index: 10; position: relative; }
   .countdown div {
     background: rgba(0,0,0,0.4); border: 1px solid #ffd700;
@@ -126,6 +132,7 @@
   .countdown span { display: block; font-size: 22px; font-weight: bold; color: #ffd700; }
   .countdown small { font-size: 11px; color: #ddd; }
 
+  /* اللعبة */
   .game-title {
     margin: 25px 0 10px; font-size: 18px; color: #ffd700;
     text-align: center; z-index: 10; position: relative;
@@ -154,6 +161,7 @@
   .star-card:hover { transform: scale(1.08); border-color: #ffd700; }
   .star-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+  /* الصورة الكبيرة */
   .overlay {
     position: fixed; inset: 0; z-index: 11000;
     background: rgba(0,0,0,0.92);
@@ -179,6 +187,7 @@
     font-size: 16px; font-weight: bold; cursor: pointer; color: #3a0d0d;
   }
 
+  /* زر الاعتراف */
   .love-btn {
     margin-top: 20px; z-index: 10; position: relative;
     background: linear-gradient(135deg, #ff6b6b, #ffd700);
@@ -195,14 +204,18 @@
 </head>
 <body>
 
+<!-- الستارة -->
 <div class="curtain-wrap" id="curtainWrap">
   <div class="curtain left" id="curtainLeft"></div>
   <div class="curtain right" id="curtainRight"></div>
 </div>
 <button class="open-btn" id="openBtn" type="button">OPEN</button>
 
+<!-- زر الموسيقى -->
 <button class="music-btn" id="musicBtn" type="button">🔇</button>
+<audio id="bgMusic" loop></audio>
 
+<!-- الكارت -->
 <div class="card">
   <div class="tree">🎄</div>
   <h1>Merry Christmas يا سيلو ❤️</h1>
@@ -212,6 +225,7 @@
   <div class="signature">— من اللي بيحبك جداً</div>
 </div>
 
+<!-- العدّاد التنازلي -->
 <div class="countdown">
   <div><span id="days">0</span><small>يوم</small></div>
   <div><span id="hours">0</span><small>ساعة</small></div>
@@ -219,15 +233,18 @@
   <div><span id="secs">0</span><small>ثانية</small></div>
 </div>
 
+<!-- اللعبة -->
 <div class="game-title">⭐ اضغط على الصورة الصح عشان تفتح الصورة الكبيرة يا سيلو ⭐</div>
 <div class="game">
   <div class="target" id="target">⭐</div>
   <div class="stars" id="stars"></div>
 </div>
 
+<!-- زر الاعتراف -->
 <button class="love-btn" id="loveBtn" type="button">💘 اضغط للاعتراف</button>
 <div class="secret-msg" id="secretMsg">💖 سيلو.. أنتي أجمل حاجة حصلتلي في حياتي 💖</div>
 
+<!-- الصورة الكبيرة -->
 <div class="overlay" id="overlay">
   <img id="bigPhoto" alt="Big Photo">
   <h2>🎉 مبروك يا سيلو! 🎉</h2>
@@ -243,13 +260,14 @@
 <script>
 /* ====== الإعدادات ====== */
 const CONFIG = {
-  // حط هنا مسارات الصور التلاتة
   photos: ["1.jpg", "2.jpg", "3.jpg"],
-  // الصورة الكبيرة اللي هتظهر لما ينجح
-  bigPhoto: "1.jpg"
+  bigPhoto: "1.jpg",
+  // اسم ملف الأغنية (لازم يكون في نفس الفولدر)
+  musicUrl: "song.mp3"
 };
 /* ======================= */
 
+// تعيين الصور مع fallback
 function setImg(el, src) {
   el.src = src;
   el.onerror = () => {
@@ -284,65 +302,44 @@ setImg(document.getElementById('bigPhoto'), CONFIG.bigPhoto);
   });
 })();
 
-/* الصوت */
-let audioCtx = null;
-let musicPlaying = false;
-let musicTimer = null;
-const melody = [
-  [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
-  [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
-  [659.25, 0.3], [783.99, 0.3], [523.25, 0.3], [587.33, 0.3], [659.25, 0.6],
-  [698.46, 0.3], [698.46, 0.3], [698.46, 0.6],
-  [698.46, 0.3], [659.25, 0.3], [659.25, 0.3], [659.25, 0.6]
-];
+/* ===== الأغنية ===== */
+const music = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let playing = false;
 
-function playNote(freq, dur) {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + dur);
+// نربط مصدر الأغنية
+if (CONFIG.musicUrl) {
+  music.src = CONFIG.musicUrl;
 }
 
-function startMusic() {
-  if (musicPlaying) return;
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  musicPlaying = true;
-  document.getElementById('musicBtn').textContent = '🔊';
-
-  let idx = 0;
-  function next() {
-    if (!musicPlaying) return;
-    const [freq, dur] = melody[idx % melody.length];
-    playNote(freq, dur);
-    idx++;
-    musicTimer = setTimeout(next, dur * 1000);
-  }
-  next();
+function playMusic() {
+  if (!CONFIG.musicUrl) return;
+  music.play().then(() => {
+    playing = true;
+    musicBtn.textContent = '🔊';
+  }).catch(() => {
+    // لو المتصفح منع التشغيل التلقائي، نخليه يشتغل أول ضغطة
+    playing = false;
+    musicBtn.textContent = '🔇';
+  });
 }
 
 function stopMusic() {
-  musicPlaying = false;
-  clearTimeout(musicTimer);
-  document.getElementById('musicBtn').textContent = '🔇';
+  music.pause();
+  playing = false;
+  musicBtn.textContent = '🔇';
 }
 
-document.getElementById('musicBtn').addEventListener('click', () => {
-  if (musicPlaying) stopMusic();
-  else startMusic();
+musicBtn.addEventListener('click', () => {
+  if (playing) stopMusic();
+  else playMusic();
 });
 
+/* فتح الستارة */
 function openCurtain() {
   document.getElementById('curtainWrap').classList.add('open');
   document.getElementById('openBtn').classList.add('hide');
-  startMusic();
+  playMusic();
   setTimeout(typeWriter, 1200);
 }
 
@@ -397,19 +394,18 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
+/* زر الاعتراف */
 document.getElementById('loveBtn').addEventListener('click', () => {
   document.getElementById('secretMsg').classList.add('show');
 });
 
-/* ===== اللعبة: 3 صور حقيقية ===== */
+/* ===== اللعبة ===== */
 const starsContainer = document.getElementById('stars');
 const target = document.getElementById('target');
 const overlay = document.getElementById('overlay');
 
-// نأخذ 3 صور من CONFIG.photos، ونخلطهم، ونعرف مين الصورة الصح (نخلي الصورة الكبيرة دايماً هي الصورة الصح)
 const correctPhoto = CONFIG.bigPhoto;
 const allPhotos = [correctPhoto, ...CONFIG.photos.filter(p => p !== correctPhoto)];
-// نأخذ أول 3 صور فقط
 const gamePhotos = allPhotos.slice(0, 3).sort(() => Math.random() - 0.5);
 
 gamePhotos.forEach(photo => {
@@ -423,7 +419,6 @@ gamePhotos.forEach(photo => {
       target.classList.add('done');
       target.textContent = '✅';
       overlay.classList.add('show');
-      // كونفيتي
       for (let j = 0; j < 50; j++) {
         const c = document.createElement('div');
         c.style.position = 'fixed';
@@ -461,4 +456,4 @@ document.getElementById('closeBtn').addEventListener('click', () => {
 </script>
 
 </body>
-</html>ا
+</html>
