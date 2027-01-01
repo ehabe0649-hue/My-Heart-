@@ -25,7 +25,6 @@
     50% { background-position: 100% 50%; }
   }
 
-  /* الستارة */
   .curtain-wrap {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; width: 100vw; height: 100vh;
@@ -244,26 +243,25 @@
 <script>
 /* ====== الإعدادات ====== */
 const CONFIG = {
+  // حط هنا مسارات الصور التلاتة
   photos: ["1.jpg", "2.jpg", "3.jpg"],
+  // الصورة الكبيرة اللي هتظهر لما ينجح
   bigPhoto: "1.jpg"
 };
 /* ======================= */
 
-// لو الصور مش موجودة، نعرض صورة SVG مؤقتة بدل الكسر
-function placeholder(text) {
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
-      <rect width="100%" height="100%" fill="#7a1f1f"/>
-      <text x="50%" y="50%" fill="#ffd700" font-size="40" text-anchor="middle" dy=".3em">${text}</text>
-    </svg>
-  `);
-}
-
-// تطبيق الصور مع fallback
 function setImg(el, src) {
   el.src = src;
-  el.onerror = () => { el.src = placeholder("🎄"); };
+  el.onerror = () => {
+    el.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+        <rect width="100%" height="100%" fill="#7a1f1f"/>
+        <text x="50%" y="50%" fill="#ffd700" font-size="40" text-anchor="middle" dy=".3em">🎄</text>
+      </svg>
+    `);
+  };
 }
+
 setImg(document.getElementById('cardPhoto'), CONFIG.bigPhoto);
 setImg(document.getElementById('bigPhoto'), CONFIG.bigPhoto);
 
@@ -286,12 +284,10 @@ setImg(document.getElementById('bigPhoto'), CONFIG.bigPhoto);
   });
 })();
 
-/* ===== الصوت المولّد (Web Audio API) ===== */
+/* الصوت */
 let audioCtx = null;
 let musicPlaying = false;
 let musicTimer = null;
-
-// نغمة كريسماس بسيطة
 const melody = [
   [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
   [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
@@ -338,17 +334,15 @@ function stopMusic() {
   document.getElementById('musicBtn').textContent = '🔇';
 }
 
-/* زر الموسيقى */
 document.getElementById('musicBtn').addEventListener('click', () => {
   if (musicPlaying) stopMusic();
   else startMusic();
 });
 
-/* فتح الستارة */
 function openCurtain() {
   document.getElementById('curtainWrap').classList.add('open');
   document.getElementById('openBtn').classList.add('hide');
-  startMusic(); // يشتغل تلقائياً بعد الضغط
+  startMusic();
   setTimeout(typeWriter, 1200);
 }
 
@@ -403,35 +397,33 @@ function updateCountdown() {
 setInterval(updateCountdown, 1000);
 updateCountdown();
 
-/* زر الاعتراف */
 document.getElementById('loveBtn').addEventListener('click', () => {
   document.getElementById('secretMsg').classList.add('show');
 });
 
-/* ===== اللعبة (بالضغط) ===== */
+/* ===== اللعبة: 3 صور حقيقية ===== */
 const starsContainer = document.getElementById('stars');
 const target = document.getElementById('target');
 const overlay = document.getElementById('overlay');
 
-// نجهز 3 كروت: واحدة منهم صح (الصورة الكبيرة)
-const cards = [
-  { src: CONFIG.bigPhoto, correct: true },
-  { src: placeholder("1"), correct: false },
-  { src: placeholder("2"), correct: false }
-].sort(() => Math.random() - 0.5);
+// نأخذ 3 صور من CONFIG.photos، ونخلطهم، ونعرف مين الصورة الصح (نخلي الصورة الكبيرة دايماً هي الصورة الصح)
+const correctPhoto = CONFIG.bigPhoto;
+const allPhotos = [correctPhoto, ...CONFIG.photos.filter(p => p !== correctPhoto)];
+// نأخذ أول 3 صور فقط
+const gamePhotos = allPhotos.slice(0, 3).sort(() => Math.random() - 0.5);
 
-cards.forEach((card, i) => {
+gamePhotos.forEach(photo => {
   const div = document.createElement('div');
   div.className = 'star-card';
   const img = document.createElement('img');
-  setImg(img, card.src);
+  setImg(img, photo);
   div.appendChild(img);
   div.addEventListener('click', () => {
-    if (card.correct) {
+    if (photo === correctPhoto) {
       target.classList.add('done');
       target.textContent = '✅';
       overlay.classList.add('show');
-      // كونفيتي بسيط
+      // كونفيتي
       for (let j = 0; j < 50; j++) {
         const c = document.createElement('div');
         c.style.position = 'fixed';
@@ -469,4 +461,4 @@ document.getElementById('closeBtn').addEventListener('click', () => {
 </script>
 
 </body>
-</html>
+</html>ا
